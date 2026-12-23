@@ -278,7 +278,12 @@ html.frame-away .frame { translate: 0 -110%; }
 /* ---------- hero ---------- */
 .hero {
   min-height: 100svh;
-  padding-top: clamp(6rem, 13vh, 9rem);
+  /* the black hole: --hx, --hy = its centre, --rs = one hole radius. Lengths from the top, so the padding can use them. */
+  --hx: 54%;
+  --rs: max(16px, min(100vw / 32, 100svh / 17));
+  --hy: max(42svh, 5rem + 4.7 * var(--rs)); /* in a short window the arch stays under the header */
+  /* the text never rides up over the hole: in a short window the hero grows taller than the screen instead */
+  padding-top: max(clamp(6rem, 13vh, 9rem), var(--hy) + 2.8 * var(--rs));
   padding-bottom: clamp(2rem, 5vh, 3.5rem);
   grid-template-rows: auto auto;
   align-content: end; /* the text sits under the black hole */
@@ -287,8 +292,7 @@ html.frame-away .frame { translate: 0 -110%; }
 /* the black hole (drawn by motion/blackhole.ts): behind the hero text, above the wire */
 .hero__hole {
   position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none;
-  /* where the hole sits and how big it is: --hx, --hy = its centre, --rs = one hole radius */
-  --hx: 54%; --hy: 42%; --rs: max(16px, min(100vw / 32, 100svh / 17));
+  opacity: 0.945; /* overall brightness of the hole and its picture: the owner asked for 5 to 6% less */
 }
 .hero__axis { position: absolute; left: var(--hx); top: var(--hy); width: var(--rs); height: 0; } /* the driver measures this */
 /* A still picture of the hole (40 x 13 hole radii, centred on the hole), there from the first paint:
@@ -622,11 +626,16 @@ button.chip { cursor: pointer; }
   .contact__wire { right: 11px; }
 
   /* the hole gets its own band above the text */
-  .hero { min-height: 100svh; grid-template-rows: auto; padding-top: max(40svh, 270px); }
+  /* drawn larger than a strict scale-down, so the ring stays readable; the last term of each max() only acts in a
+     wide, short window (a phone on its side): the arch stays under the header and the text under the hole */
+  .hero {
+    min-height: 100svh; grid-template-rows: auto;
+    --hx: 50%; --rs: min(100vw / 17, 100svh / 14);
+    --hy: max(23svh, 170px, 4.1rem + 4.7 * var(--rs));
+    padding-top: max(40svh, 270px, var(--hy) + 4.4 * var(--rs));
+  }
   .hero > .hero__hole { grid-column: auto !important; } /* stay full width: the rule above would shrink it to the text column */
-  /* drawn larger than a strict scale-down, so the ring stays readable; not above 170px, so the arch clears the header */
-  .hero__hole { --hx: 50%; --hy: max(23svh, 170px); --rs: calc(100vw / 17); }
-  .hero__claim { max-width: 13ch; }
+  .hero__claim { max-width: none; } /* full width of the text column */
   .page-head, .legal { padding-top: 6.5rem; }
   .wire-pt--head { top: calc(6.5rem + 2.6rem + var(--t-xl) * 0.42); }
   .wire-pt--head-tight { top: calc(6.5rem + var(--t-xl) * 0.88 + 4.2rem); }
