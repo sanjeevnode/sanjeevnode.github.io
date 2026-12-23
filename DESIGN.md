@@ -12,7 +12,7 @@
 
 | | A. The wire (name + material) | B. Point cloud (his research) | C. Dead-letter queue (process) |
 |---|---|---|---|
-| Idea | The handle says he is a node. The page is one signal line routed from his name to your inbox, passing through every system he shipped | His name starts as sparse mmWave radar points and resolves into solid type, like his radar-to-skeleton model | The site is an event log: sections are messages with offsets, the CV is acked, the 404 is a dead letter |
+| Idea | The handle says he is a node. The page is one signal line routed from the hero to your inbox, passing through every system he shipped | His name starts as sparse mmWave radar points and resolves into solid type, like his radar-to-skeleton model | The site is an event log: sections are messages with offsets, the CV is acked, the 404 is a dead letter |
 | Anchor | `sanjeevnode`, plus a body of work that is queues, webhooks, sync and event-driven pipelines | The Radar Pose Estimation project | SQS, dead-lettering, watermarks, idempotent sync in his real systems |
 | Signature | A routed wire draws down the page with scroll; packets keep flowing along it at rest; the stack table routes each technology to the systems that used it | Pointer radar sweep resolving the name | Messages enqueue and get consumed as you scroll |
 | O / F / Fe / P | 4 / 5 / 4 / 2 | 4 / 3 / 3 / 2 | 3 / 4 / 4 / 3 |
@@ -23,7 +23,7 @@ Stolen from C: the 404 is a dead-lettered message with a replay link.
 ## Concept card
 
 ```
-Idea:        The page is one signal line routed from Sanjeev's name to your inbox, passing through every system he shipped.
+Idea:        The page is one signal line routed from the hero to your inbox, passing through every system he shipped.
 Metaphor:    A routed signal path on a schematic: rails, nodes, packets in flight.
 Signature:   The wire. An SVG path built from [data-wire] anchors, drawn by scroll, packets flowing along the drawn part at rest.
              Secondary use of the same rule: the stack "routing table" draws edges from a technology to the systems that used it.
@@ -56,7 +56,7 @@ Every section is a channel with its own hue family (`.hue-*` sets `--c-signal` a
 | Stack | cyan | `#00BAE2` to `#BEF3FE` |
 | Hero, education, /resume | orange | `#FF8709` to `#FFD9B0` |
 
-Section titles are gradient type in their hue. The wire takes the hue of the section it routes through (an SVG gradient written by the driver), and its stops become highlighter chips in that hue. Contact uses the all-hue gradient for its headline, the footer wordmark too. Decode bits pick a random hue each flip.
+Section titles are gradient type in their hue. The wire takes the hue of the section it routes through (an SVG gradient written by the driver), and its stops become highlighter chips in that hue. Contact uses the all-hue gradient for its headline, the footer wordmark too.
 
 ### Type
 
@@ -121,6 +121,6 @@ EDUCATION (facts, right rail)          CONTACT (ink field, finale)
 
 ### Decisions
 
-- WebGL in the hero only (raw WebGL, no library); the wire stays SVG. Without WebGL, or after a lost context, a still picture (`public/hero-hole.webp`) shows in the same place. The same picture shows dim while the script loads, and fades out as the live disk grows over it. Reduced motion draws one still frame. The driver stops drawing while the hero is off screen.
+- WebGL in the hero only (raw WebGL, no library); the wire stays SVG. Without WebGL, or after a lost context, or on a device that draws the hole too slowly, a still picture (`public/hero-hole.webp`) shows in the same place. The same picture shows dim while the script loads, and fades out as the live disk grows over it. Reduced motion draws one still frame. The driver stops drawing while the hero is off screen.
 - No per-project case pages: the CMS holds a title, bullets, tags, links and one image per project, so `/projects` shows each project in full instead.
 - `/resume` keeps the PDF viewer with the new frame.

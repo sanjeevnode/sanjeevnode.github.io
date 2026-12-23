@@ -136,7 +136,8 @@ export function startBlackHole() {
     const axis = host?.querySelector<HTMLElement>('[data-hole-axis]');
     const node = host?.parentElement?.querySelector<HTMLElement>('.hero__node');
     if (!host || !cv || !bloom || !halo || !axis || !node) return;
-    const gl = cv.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false });
+    // failIfMajorPerformanceCaveat: no context when the browser would draw on the processor; the still picture stays
+    const gl = cv.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, failIfMajorPerformanceCaveat: true });
     const bctx = bloom.getContext('2d'), hctx = halo.getContext('2d');
     if (!gl || gl.isContextLost() || !bctx || !hctx) return;
     const prog = program(gl);
@@ -206,9 +207,14 @@ export function startBlackHole() {
       host.style.setProperty('--cy', cy + 'px');
       host.style.setProperty('--sr', rs * 2.62 + 'px');
       gl.viewport(0, 0, cv.width, cv.height);
-      if (still) draw(4);
+      if (state.grow) draw(still ? 4 : gsap.ticker.time); // setting the canvas size clears it: draw again before the next paint
     };
 
+    // Watchdog. The page scroll runs on this same ticker, so a hole that draws slowly makes the whole page stutter.
+    // The first 8 frames at full size are timed to the end of the GPU work (readPixels waits for it). Above 40 ms
+    // a frame on average, the still picture takes over.
+    let timed = 0, cost = 0;
+    const px = new Uint8Array(4);
     const tick = (time: number) => {
       if (!seen) return;
       const k = gsap.ticker.deltaRatio();
@@ -216,7 +222,13 @@ export function startBlackHole() {
       ptr.y += (ptr.ty - ptr.y) * Math.min(1, 0.16 * k);
       ptr.energy *= Math.pow(0.955, k);
       inc += (INC0 + ptr.ny * 0.03 + 0.012 * Math.sin(time / 4.2) - inc) * Math.min(1, 0.05 * k);
+      const t0 = performance.now();
       draw(time);
+      if (live && timed < 8 && state.grow === 1) {
+        gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+        cost += performance.now() - t0;
+        if (++timed === 8 && cost > 8 * 40) onLost();
+      }
     };
     const move = (x: number, y: number) => {
       if (!seen) return;
@@ -238,7 +250,7 @@ export function startBlackHole() {
 
     const ro = new ResizeObserver(resize);
     ro.observe(host);
-    const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; });
+    const io = new IntersectionObserver((es) => { seen = es[es.length - 1].isIntersecting; }); // the newest entry is the current state
     io.observe(host);
     cv.addEventListener('webglcontextlost', onLost);
     host.classList.add('is-live'); // hides the still picture; set here, in the same task as boot, so it never flashes

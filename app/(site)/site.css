@@ -306,8 +306,10 @@ html.frame-away .frame { translate: 0 -110%; }
 }
 html.motion .hero__hole::before { opacity: 0.4; animation: hole-wake 0.8s ease 1.2s forwards; }
 @keyframes hole-wake { to { opacity: 1; } }
-html .hero__hole.is-live::before { opacity: 0; animation: none; }
-html.motion .hero__hole.is-live::before { transition: opacity 1.2s ease; }
+/* Live: the picture fades out. The fade is on filter and the wake animation is only paused: a browser starts no
+   transition on a property that an animation was driving, so a fade on opacity would cut off in one frame. */
+html .hero__hole.is-live::before { filter: opacity(0); visibility: hidden; animation-play-state: paused; }
+html.motion .hero__hole.is-live::before { transition: filter 1.2s ease, visibility 0s 1.2s; }
 .hero__hole:not(.is-live) canvas { visibility: hidden; } /* a canvas that lost its context paints a blank box */
 .hero__hole canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 /* glow: two small blurred copies of the frame, kept out of the dark centre; the driver sets --cx, --cy, --sr */
