@@ -3,7 +3,7 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ease, onPage, onScroll, scrollToTarget, setTransition } from '@/engine';
 import { startWire } from './wire';
-import { startDecode } from './decode';
+import { startBlackHole } from './blackhole';
 
 export function setupMotion() {
   // Page transition: an ink band routes across left to right carrying the request, then leaves right.
@@ -77,6 +77,6 @@ export function setupMotion() {
     };
   });
 
-  startDecode();
+  startBlackHole();
   startWire();
 }

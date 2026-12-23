@@ -280,36 +280,53 @@ html.frame-away .frame { translate: 0 -110%; }
   min-height: 100svh;
   padding-top: clamp(6rem, 13vh, 9rem);
   padding-bottom: clamp(2rem, 5vh, 3.5rem);
-  grid-template-rows: auto auto auto;
-  align-content: center; /* spare height splits above and below, never one empty band on top */
-  row-gap: clamp(1.5rem, 3.5vh, 2.5rem);
+  grid-template-rows: auto auto;
+  align-content: end; /* the text sits under the black hole */
+  row-gap: clamp(1.25rem, 3vh, 2rem);
 }
-/* First paint holds the name invisible until the decode takes over (motion/decode.ts); if the script is
-   slow to boot, it shows anyway at 1.2 s and stays as rendered. */
-html.motion:not(.is-booted) .hero__name { visibility: hidden; animation: name-show 0s linear 1.2s forwards; }
-@keyframes name-show { to { visibility: visible; } }
-.hero__name {
-  grid-column: 1 / -1; grid-row: 1; align-self: end;
-  font-family: var(--f-display); font-weight: 800; font-variation-settings: 'wdth' 125;
-  text-transform: uppercase; font-size: min(17rem, 15.4vw);
-  line-height: 0.82; letter-spacing: -0.045em; margin-left: -0.055em;
+/* the black hole (drawn by motion/blackhole.ts): behind the hero text, above the wire */
+.hero__hole {
+  position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none;
+  /* where the hole sits and how big it is: --hx, --hy = its centre, --rs = one hole radius */
+  --hx: 54%; --hy: 42%; --rs: max(16px, min(100vw / 32, 100svh / 17));
 }
-.hero__line { display: block; white-space: nowrap; }
-/* decode intro: a letter holding a bit keeps its glyph's box (transparent) and shows the bit over it */
-.hero__name .dc { position: relative; display: inline-block; }
-.hero__name .dc[data-bit] { color: transparent; }
-.hero__name .dc[data-bit]::after {
-  content: attr(data-bit); position: absolute; inset: 0; display: grid; place-items: center;
-  color: var(--bit, var(--c-signal)); font-variation-settings: 'wdth' 100;
+.hero__axis { position: absolute; left: var(--hx); top: var(--hy); width: var(--rs); height: 0; } /* the driver measures this */
+/* A still picture of the hole (40 x 13 hole radii, centred on the hole), there from the first paint:
+   - without JavaScript, or with reduced motion: at full strength;
+   - while the script loads: dim, as a placeholder. The live disk then grows over it and it fades out (.is-live);
+   - without WebGL, or after a lost context: it stays, and comes to full strength after 1.2 s. */
+.hero__hole::before {
+  content: ''; position: absolute; left: calc(var(--hx) - 20 * var(--rs)); top: calc(var(--hy) - 6.5 * var(--rs));
+  width: calc(40 * var(--rs)); height: calc(13 * var(--rs));
+  background: url(/hero-hole.webp) center / 100% 100% no-repeat;
 }
-.hero__dot { display: inline-block; width: 0.15em; height: 0.15em; margin-left: 0.09em; background: var(--c-signal); }
+html.motion .hero__hole::before { opacity: 0.4; animation: hole-wake 0.8s ease 1.2s forwards; }
+@keyframes hole-wake { to { opacity: 1; } }
+html .hero__hole.is-live::before { opacity: 0; animation: none; }
+html.motion .hero__hole.is-live::before { transition: opacity 1.2s ease; }
+.hero__hole:not(.is-live) canvas { visibility: hidden; } /* a canvas that lost its context paints a blank box */
+.hero__hole canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+/* glow: two small blurred copies of the frame, kept out of the dark centre; the driver sets --cx, --cy, --sr */
+.hero__glow {
+  mix-blend-mode: screen;
+  -webkit-mask-image: radial-gradient(circle at var(--cx) var(--cy), transparent calc(var(--sr) * 0.7), #000 calc(var(--sr) * 1.04));
+  mask-image: radial-gradient(circle at var(--cx) var(--cy), transparent calc(var(--sr) * 0.7), #000 calc(var(--sr) * 1.04));
+}
+.hero__glow--bloom { filter: blur(10px); opacity: 0.95; }
+.hero__glow--halo { filter: blur(46px) saturate(1.25); opacity: 0.9; }
+/* The wire's first node, beside the first line of the claim (it sits inside the claim). No top on purpose: an
+   absolutely placed box without one stays at its place in the text, so it follows the claim on every screen. */
+.hero__node { width: 9px; height: 9px; margin: calc(0.52em - 4.5px) 0 0 -4.5px; background: var(--c-fg); }
 .hero__claim {
-  grid-column: 1 / span 6; grid-row: 2;
+  grid-column: 1 / span 6; grid-row: 1;
   font-size: var(--t-l); font-weight: 500; line-height: 1.04; letter-spacing: -0.025em; max-width: 15ch;
 }
 .hero__roles {
-  grid-column: 8 / span 4; grid-row: 2 / span 2; align-self: end;
+  grid-column: 7 / span 5; grid-row: 1 / span 2; align-self: end;
   list-style: none; font-size: var(--t-s);
+  display: grid; grid-auto-flow: column; grid-template-rows: repeat(3, auto);
+  grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--gap);
+  border-bottom: 1px solid var(--c-line);
 }
 .hero__roles li { padding: 0.42rem 0; border-top: 1px solid var(--c-line); display: flex; align-items: center; gap: 0.7rem; }
 .hero__roles li::before { content: ''; width: 8px; height: 8px; flex: none; background: var(--dot); }
@@ -318,8 +335,8 @@ html.motion:not(.is-booted) .hero__name { visibility: hidden; animation: name-sh
 .hero__roles li:nth-child(5n + 3) { --dot: #00bae2; }
 .hero__roles li:nth-child(5n + 4) { --dot: #9d95ff; }
 .hero__roles li:nth-child(5n + 5) { --dot: #ff8709; }
-.hero__roles li:last-child { border-bottom: 1px solid var(--c-line); }
-.hero__where { grid-column: 1 / span 6; grid-row: 3; align-self: end; display: grid; font-size: var(--t-s); color: var(--c-muted); }
+.hero__where { grid-column: 1 / span 6; grid-row: 2; align-self: end; display: grid; font-size: var(--t-s); color: var(--c-muted); }
+.hero__me { color: var(--c-fg); font-weight: 600; }
 
 /* ---------- intro statement ---------- */
 .intro { padding-top: calc(var(--pad) * 0.8); --first: calc(var(--pad) * 0.8 + 1.1rem); }
@@ -604,14 +621,17 @@ button.chip { cursor: pointer; }
   .wire-pt--r, .wire-pt--edge, .wire-pt--edge-r { left: calc(100% - 12px); }
   .contact__wire { right: 11px; }
 
-  .hero { min-height: 0; grid-template-rows: auto; padding-top: 7.5rem; }
-  .hero__name { font-size: 14.2vw; }
+  /* the hole gets its own band above the text */
+  .hero { min-height: 100svh; grid-template-rows: auto; padding-top: max(40svh, 270px); }
+  .hero > .hero__hole { grid-column: auto !important; } /* stay full width: the rule above would shrink it to the text column */
+  /* drawn larger than a strict scale-down, so the ring stays readable; not above 170px, so the arch clears the header */
+  .hero__hole { --hx: 50%; --hy: max(23svh, 170px); --rs: calc(100vw / 17); }
   .hero__claim { max-width: 13ch; }
   .page-head, .legal { padding-top: 6.5rem; }
   .wire-pt--head { top: calc(6.5rem + 2.6rem + var(--t-xl) * 0.42); }
   .wire-pt--head-tight { top: calc(6.5rem + var(--t-xl) * 0.88 + 4.2rem); }
   .resume { padding-top: 6.5rem; }
-  .hero__roles { margin-top: 0.5rem; }
+  .hero__roles { margin-top: 0.5rem; grid-auto-flow: row; grid-template-rows: none; grid-template-columns: minmax(0, 1fr); }
   .intro__text { font-size: clamp(1.45rem, 6.4vw, 2rem); }
   .intro__actions .btn { flex: 1 1 100%; }
 
