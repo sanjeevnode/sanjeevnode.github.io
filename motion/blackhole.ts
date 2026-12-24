@@ -1,4 +1,4 @@
-// The hero black hole. About 180,000 short streaks of light orbit a hole; the vertex shader bends the far half
+// The hero black hole. About 180,000 short streaks (more on a large screen) of light orbit a hole; the vertex shader bends the far half
 // of the disk around it, which makes the arch above the hole and the arc below it.
 // Driver inputs: time (the gas orbits, the view sways a little) and the pointer (streaks near it scatter and
 // come back; its height tilts the view). The intro grows the disk outward from the hole, then the wire's first
@@ -12,7 +12,7 @@ import { buildParticles, INC0, LA, LZ, RIN, ROUT, type Particles } from './black
 const VERT = `
 attribute vec2 a_rp;
 attribute vec4 a_misc;
-uniform float u_t, u_inc, u_rs, u_energy, u_prad, u_alpha, u_grow;
+uniform float u_t, u_inc, u_rs, u_energy, u_prad, u_alpha, u_grow, u_len;
 uniform vec2 u_res, u_c, u_ptr;
 varying vec4 v_col;
 const float LA = ${LA.toFixed(2)};
@@ -74,7 +74,7 @@ void main() {
   vec2 vpx = vec2(P.x - Q.x, Q.y - P.y) / 0.012 * w * u_rs;
   float sp = length(vpx);
   vec2 dirpx = sp > 1e-3 ? vpx / sp : vec2(1.0, 0.0);
-  float len = clamp(sp * 0.5, 16.0, 56.0);
+  float len = clamp(sp * 0.5, 16.0 * u_len, 56.0 * u_len);
 
   // the pointer pushes streaks away and turns them
   vec2 d = px - u_ptr;
@@ -127,6 +127,12 @@ function program(gl: WebGLRenderingContext) {
 
 let cache: { n: number; p: Particles } | null = null; // built once per visit to the site, not on every return to the home page
 
+// Every streak carries a fixed amount of light, so the same streaks on a larger hole look thin and dim. Above RS0
+// (the hole radius, in pixels, that the look was tuned at) there are more streaks, and they are longer and brighter,
+// so that every pixel gets the same light at any size. Below RS0 nothing changes.
+const RS0 = 45;
+const FMAX = 2; // at most this many times the streaks: each one costs memory and drawing time
+
 export function startBlackHole() {
   onPage(({ intro }) => {
     const host = document.querySelector<HTMLElement>('[data-hole]');
@@ -144,22 +150,28 @@ export function startBlackHole() {
     if (!prog) return;
     gl.useProgram(prog);
     const loc = (name: string) => gl.getUniformLocation(prog, 'u_' + name);
-    const U = { t: loc('t'), inc: loc('inc'), rs: loc('rs'), energy: loc('energy'), prad: loc('prad'), alpha: loc('alpha'), grow: loc('grow'), res: loc('res'), c: loc('c'), ptr: loc('ptr') };
+    const U = { t: loc('t'), inc: loc('inc'), rs: loc('rs'), energy: loc('energy'), prad: loc('prad'), alpha: loc('alpha'), grow: loc('grow'), len: loc('len'), res: loc('res'), c: loc('c'), ptr: loc('ptr') };
 
     // fewer streaks on phones and tablets
-    const n = isTouch() ? 90000 : 180000;
-    if (cache?.n !== n) cache = { n, p: buildParticles(n) };
-    const P = cache.p;
-    const buffers: (WebGLBuffer | null)[] = [];
-    for (const [name, data, size] of [['a_rp', P.rp, 2], ['a_misc', P.misc, 4]] as const) {
+    const n0 = isTouch() ? 90000 : 180000;
+    const buffers = ([['a_rp', 2], ['a_misc', 4]] as const).map(([name, size]) => {
       const at = gl.getAttribLocation(prog, name);
       const buf = gl.createBuffer();
-      buffers.push(buf);
       gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-      gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
       gl.enableVertexAttribArray(at);
       gl.vertexAttribPointer(at, size, gl.FLOAT, false, 0, 0);
-    }
+      return buf;
+    });
+    let count = 0; // streaks in the buffers
+    // never fewer than are loaded: a window that shrinks keeps its streaks, and they get dimmer instead (gain)
+    const load = (n: number) => {
+      if (count >= n) return;
+      if (!cache || cache.n < n) cache = { n, p: buildParticles(n) };
+      const P = cache.p;
+      gl.bindBuffer(gl.ARRAY_BUFFER, buffers[0]); gl.bufferData(gl.ARRAY_BUFFER, P.rp, gl.STATIC_DRAW);
+      gl.bindBuffer(gl.ARRAY_BUFFER, buffers[1]); gl.bufferData(gl.ARRAY_BUFFER, P.misc, gl.STATIC_DRAW);
+      count = P.count;
+    };
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE);
     gl.clearColor(0, 0, 0, 0);
@@ -167,7 +179,7 @@ export function startBlackHole() {
     const still = prefersReducedMotion();
     const state = { grow: still ? 1 : 0 };
     const ptr = { x: -9999, y: -9999, tx: -9999, ty: -9999, ny: 0, energy: 0 };
-    let W = 0, H = 0, dpr = 1, rs = 38, cx = 0, cy = 0, inc = INC0;
+    let W = 0, H = 0, dpr = 1, rs = 38, cx = 0, cy = 0, inc = INC0, big = 1, gain = 1;
     let live = true, seen = true;
 
     const draw = (t: number) => {
@@ -177,13 +189,14 @@ export function startBlackHole() {
       gl.uniform1f(U.rs, rs);
       gl.uniform1f(U.energy, ptr.energy);
       gl.uniform1f(U.prad, rs * 3.4);
-      gl.uniform1f(U.alpha, 0.2 * dpr);
+      gl.uniform1f(U.alpha, 0.2 * dpr * gain);
+      gl.uniform1f(U.len, big);
       gl.uniform1f(U.grow, state.grow);
       gl.uniform2f(U.res, W, H);
       gl.uniform2f(U.c, cx, cy);
       gl.uniform2f(U.ptr, ptr.x, ptr.y);
       gl.clear(gl.COLOR_BUFFER_BIT);
-      gl.drawArrays(gl.LINES, 0, P.count * 2);
+      gl.drawArrays(gl.LINES, 0, count * 2);
       // shortcut: the glow is two small blurred copies of the frame, move it into a shader pass if it costs too much
       bctx.clearRect(0, 0, bloom.width, bloom.height);
       bctx.drawImage(cv, 0, 0, bloom.width, bloom.height);
@@ -206,13 +219,16 @@ export function startBlackHole() {
       host.style.setProperty('--cx', cx + 'px');
       host.style.setProperty('--cy', cy + 'px');
       host.style.setProperty('--sr', rs * 2.62 + 'px');
+      big = Math.max(1, rs / RS0);
+      load(Math.round(n0 * Math.min(FMAX, Math.ceil(big * 4) / 4))); // in steps of a quarter: dragging a window larger rebuilds a few times at most
+      gain = (big * big * n0) / count; // light per pixel = streaks * light of one streak / area of the hole
       gl.viewport(0, 0, cv.width, cv.height);
       if (state.grow) draw(still ? 4 : gsap.ticker.time); // setting the canvas size clears it: draw again before the next paint
     };
 
     // Watchdog. The page scroll runs on this same ticker, so a hole that draws slowly makes the whole page stutter.
-    // The first 8 frames at full size are timed to the end of the GPU work (readPixels waits for it). Above 40 ms
-    // a frame on average, the still picture takes over.
+    // 12 frames at full size are timed to the end of the GPU work (readPixels waits for it). The first 4 do not count:
+    // they also pay for frames that were still queued. Above 40 ms a frame on average, the still picture takes over.
     let timed = 0, cost = 0;
     const px = new Uint8Array(4);
     const tick = (time: number) => {
@@ -224,10 +240,10 @@ export function startBlackHole() {
       inc += (INC0 + ptr.ny * 0.03 + 0.012 * Math.sin(time / 4.2) - inc) * Math.min(1, 0.05 * k);
       const t0 = performance.now();
       draw(time);
-      if (live && timed < 8 && state.grow === 1) {
+      if (live && timed < 12 && state.grow === 1) {
         gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
-        cost += performance.now() - t0;
-        if (++timed === 8 && cost > 8 * 40) onLost();
+        if (++timed > 4) cost += performance.now() - t0;
+        if (timed === 12 && cost > 8 * 40) onLost();
       }
     };
     const move = (x: number, y: number) => {
