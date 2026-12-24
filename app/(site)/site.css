@@ -280,7 +280,8 @@ html.frame-away .frame { translate: 0 -110%; }
   min-height: 100svh;
   /* the black hole: --hx, --hy = its centre, --rs = one hole radius. Lengths from the top, so the padding can use them. */
   --hx: 54%;
-  --rs: max(16px, min(100vw / 32, 100svh / 17));
+  /* never under 100vw / 36: the disk is 22 radii long each way and must reach the left edge of a very wide window */
+  --rs: max(16px, 100vw / 36, min(100vw / 32, 100svh / 17));
   --hy: max(42svh, 5rem + 4.7 * var(--rs)); /* in a short window the arch stays under the header */
   /* the text never rides up over the hole: in a short window the hero grows taller than the screen instead */
   padding-top: max(clamp(6rem, 13vh, 9rem), var(--hy) + 2.8 * var(--rs));
@@ -292,7 +293,6 @@ html.frame-away .frame { translate: 0 -110%; }
 /* the black hole (drawn by motion/blackhole.ts): behind the hero text, above the wire */
 .hero__hole {
   position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none;
-  opacity: 0.945; /* overall brightness of the hole and its picture: the owner asked for 5 to 6% less */
 }
 .hero__axis { position: absolute; left: var(--hx); top: var(--hy); width: var(--rs); height: 0; } /* the driver measures this */
 /* A still picture of the hole (40 x 13 hole radii, centred on the hole), there from the first paint:
@@ -318,8 +318,9 @@ html.motion .hero__hole.is-live::before { transition: filter 1.2s ease, visibili
   -webkit-mask-image: radial-gradient(circle at var(--cx) var(--cy), transparent calc(var(--sr) * 0.7), #000 calc(var(--sr) * 1.04));
   mask-image: radial-gradient(circle at var(--cx) var(--cy), transparent calc(var(--sr) * 0.7), #000 calc(var(--sr) * 1.04));
 }
-.hero__glow--bloom { filter: blur(10px); opacity: 0.95; }
-.hero__glow--halo { filter: blur(46px) saturate(1.25); opacity: 0.9; }
+/* the blur grows with the hole above 45px of radius, the size the look was tuned at (RS0 in motion/blackhole.ts) */
+.hero__glow--bloom { filter: blur(max(10px, var(--rs) * 0.222)); opacity: 0.95; }
+.hero__glow--halo { filter: blur(max(46px, var(--rs) * 1.022)) saturate(1.25); opacity: 0.9; }
 /* The wire's first node, beside the first line of the claim (it sits inside the claim). No top on purpose: an
    absolutely placed box without one stays at its place in the text, so it follows the claim on every screen. */
 .hero__node { width: 9px; height: 9px; margin: calc(0.52em - 4.5px) 0 0 -4.5px; background: var(--c-fg); }
