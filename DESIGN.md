@@ -12,7 +12,7 @@
 
 | | A. The wire (name + material) | B. Point cloud (his research) | C. Dead-letter queue (process) |
 |---|---|---|---|
-| Idea | The handle says he is a node. The page is one signal line routed from his name to your inbox, passing through every system he shipped | His name starts as sparse mmWave radar points and resolves into solid type, like his radar-to-skeleton model | The site is an event log: sections are messages with offsets, the CV is acked, the 404 is a dead letter |
+| Idea | The handle says he is a node. The page is one signal line routed from the hero to your inbox, passing through every system he shipped | His name starts as sparse mmWave radar points and resolves into solid type, like his radar-to-skeleton model | The site is an event log: sections are messages with offsets, the CV is acked, the 404 is a dead letter |
 | Anchor | `sanjeevnode`, plus a body of work that is queues, webhooks, sync and event-driven pipelines | The Radar Pose Estimation project | SQS, dead-lettering, watermarks, idempotent sync in his real systems |
 | Signature | A routed wire draws down the page with scroll; packets keep flowing along it at rest; the stack table routes each technology to the systems that used it | Pointer radar sweep resolving the name | Messages enqueue and get consumed as you scroll |
 | O / F / Fe / P | 4 / 5 / 4 / 2 | 4 / 3 / 3 / 2 | 3 / 4 / 4 / 3 |
@@ -23,7 +23,7 @@ Stolen from C: the 404 is a dead-lettered message with a replay link.
 ## Concept card
 
 ```
-Idea:        The page is one signal line routed from Sanjeev's name to your inbox, passing through every system he shipped.
+Idea:        The page is one signal line routed from the hero to your inbox, passing through every system he shipped.
 Metaphor:    A routed signal path on a schematic: rails, nodes, packets in flight.
 Signature:   The wire. An SVG path built from [data-wire] anchors, drawn by scroll, packets flowing along the drawn part at rest.
              Secondary use of the same rule: the stack "routing table" draws edges from a technology to the systems that used it.
@@ -50,17 +50,17 @@ Every section is a channel with its own hue family (`.hue-*` sets `--c-signal` a
 
 | Section | Hue | Gradient |
 |---|---|---|
-| Hero, intro, privacy | violet | `#9D95FF` to `#F7BDF8` |
+| Intro, privacy | violet | `#9D95FF` to `#F7BDF8` |
 | Systems | green | `#0AE448` to `#ABFF84` |
 | Work, /projects, 404 | pink | `#FEC5FB` to `#FF5CE1` |
 | Stack | cyan | `#00BAE2` to `#BEF3FE` |
-| Education, /resume | orange | `#FF8709` to `#FFD9B0` |
+| Hero, education, /resume | orange | `#FF8709` to `#FFD9B0` |
 
-Section titles are gradient type in their hue. The wire takes the hue of the section it routes through (an SVG gradient written by the driver), and its stops become highlighter chips in that hue. Contact uses the all-hue gradient for its headline, the footer wordmark too. Decode bits pick a random hue each flip.
+Section titles are gradient type in their hue. The wire takes the hue of the section it routes through (an SVG gradient written by the driver), and its stops become highlighter chips in that hue. Contact uses the all-hue gradient for its headline, the footer wordmark too.
 
 ### Type
 
-- Display: Archivo variable, width 125 (expanded), weight 800, uppercase, tracking -0.04em, leading 0.84. The name is the image.
+- Display: Archivo variable, width 125 (expanded), weight 800, uppercase, tracking -0.04em, leading 0.84. Section titles and the footer wordmark; the hero carries no display type, the black hole is its image.
 - Text: Archivo width 100, 400 and 500. Body 17 to 18 px, leading 1.55.
 - Data: JetBrains Mono 400 for technologies, periods, counts and node labels only. Not for every label.
 
@@ -80,8 +80,8 @@ Radius 0 everywhere. Nodes are 9 px squares (packets), not circles.
 
 - Eases: `expo.out` entrances, `expo.inOut` curtains and routes, `power3.out` hover.
 - Page transition: an ink band routes across the screen left to right with the destination path printed on it, then leaves to the right.
-- No loader (removed at the owner's request): the hero decode is the entrance. The name is held invisible on first paint until the script boots, at most 1.2 s.
-- Hero intro (decode): every letter of the name starts as a coloured bit and turns in 3D (mostly top to bottom, some left to right) through bits onto its glyph, in scattered order; the node arrives last and the wire launches from it. At rest a random letter flips to a bit and back every few seconds.
+- No loader (removed at the owner's request): the black hole growing in the hero is the entrance.
+- Hero (black hole, `motion/blackhole.ts`): about 180,000 short streaks of light orbit a hole (90,000 on touch devices). The far half of the disk is bent over the hole into an arch, and mirrored under it as a smaller arc that runs into the disk. Intro: the disk grows outward from the hole to both page edges in 1.6 s, then the wire's first node appears beside the first line of the hero text and the wire launches from it (the owner asked for the wire to start at the text, not on the hole). Idle: the gas keeps orbiting and the view sways slowly. Pointer: streaks near it scatter and come back; its height tilts the view a little. The view is almost edge-on; a tilted view was tried and rejected by the owner.
 - Hovers, one per role:
   - Nav links: a wire draws under the label and a node locks at its end.
   - Primary buttons: ink floods in from the left like a signal filling a pipe; the arrow travels.
@@ -94,14 +94,14 @@ Radius 0 everywhere. Nodes are 9 px squares (packets), not circles.
 ### Composition plan (home)
 
 ```
-HERO (poster)                          INTRO (statement, left rail)
-sanjeev.node        Systems Work Stack CV   |  I'm a software engineer who takes
+HERO (black hole)                      INTRO (statement, left rail)
+sanjeevnode.in      Systems Work Stack CV   |  I'm a software engineer who takes
                                             |  products from first commit to...
-SANJEEV                                     o  [View CV ->] [Email me]
-SINGH ■──────────────────────┐
-You have an idea.            │         SYSTEMS (index rows, left rail)
-I engineer it to production. │         o AlignTogether  SDE II  Oct 2024 to now
-Bhopal 13:02 IST     Scroll  │         |  Radar Pose Estimation   Python TensorFlow  +
+          .-~~~~-.                          o  [View CV ->] [Email me]
+=========(   ()   )===========
+          `-~~~~-'                     SYSTEMS (index rows, left rail)
+You have an idea.     roles  ■         o AlignTogether  SDE II  Oct 2024 to now
+Sanjeev Singh, Bhopal 13:02  │         |  Radar Pose Estimation   Python TensorFlow  +
                                        |  Conversational Voice AI ...             +
 WORK (staggered pairs, right rail)     STACK (routing table, left rail)
  [image 7 cols]   Title         o      o Languages  [Python][TypeScript]..   | systems
@@ -121,6 +121,6 @@ EDUCATION (facts, right rail)          CONTACT (ink field, finale)
 
 ### Decisions
 
-- No WebGL. The concept is a line; SVG carries it at no GPU cost.
+- WebGL in the hero only (raw WebGL, no library); the wire stays SVG. Without WebGL, or after a lost context, or on a device that draws the hole too slowly, a still picture (`public/hero-hole.webp`) shows in the same place. The same picture shows dim while the script loads, and fades out as the live disk grows over it. Reduced motion draws one still frame. The driver stops drawing while the hero is off screen.
 - No per-project case pages: the CMS holds a title, bullets, tags, links and one image per project, so `/projects` shows each project in full instead.
 - `/resume` keeps the PDF viewer with the new frame.

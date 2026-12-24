@@ -2,11 +2,11 @@
 
 Portfolio of **Sanjeev Singh**, Software Development Engineer II, Bhopal. Live at **[sanjeevnode.in](https://www.sanjeevnode.in)**.
 
-The site is built around one idea: a signal wire routed from the name to the inbox. It runs through every section, drawn as you scroll, with packets flowing along it at rest. The design rationale, palette and motion rules are in [DESIGN.md](DESIGN.md).
+The site is built around one idea: a signal wire routed from the hero to the inbox. It runs through every section, drawn as you scroll, with packets flowing along it at rest. The design rationale, palette and motion rules are in [DESIGN.md](DESIGN.md).
 
 ## Highlights
 
-- **Decoding hero.** The name arrives as coloured bits that flip in 3D onto each letter. The node (the full stop) lands last and launches the wire.
+- **Black hole hero.** A black hole in the style of the film Interstellar, drawn live with about 180,000 streaks of light in raw WebGL. The gas orbits, and scatters under the pointer. The wire starts beside the hero text, under the hole. Without WebGL, or on a device that draws it too slowly, a still picture shows; with reduced motion, one still frame.
 - **The wire.** One SVG path routed through anchor points in the markup. It changes hue per section, lights its nodes as the signal passes, and labels each crossing with a stop ("Systems, 15 systems shipped").
 - **Stack, routed.** Pick a technology and edges route to every system on the page that lists it, computed from the CMS data.
 - **Page transitions.** A gradient band carries `GET /path` across the screen and answers `200 OK` before lifting.
@@ -49,7 +49,8 @@ engine/                motion engine: one GSAP clock, Lenis, reveals, page lifec
 motion/
   setup.ts             global motion: transition, header, scroll-spy, anchor routing
   wire.ts              the wire driver (routing, drawing, hues, packets, nodes)
-  decode.ts            the hero name intro and its idle flips
+  blackhole.ts         the hero black hole: shader, intro, pointer, fallbacks
+  blackhole-particles.ts  where each streak of light sits on the disk
   route.ts             orthogonal routing with rounded corners, shared by the wire and the stack edges
 lib/                   auth options, Mongoose models and connection, Cloudinary helpers
 scripts/               one-off and maintenance scripts for the CMS

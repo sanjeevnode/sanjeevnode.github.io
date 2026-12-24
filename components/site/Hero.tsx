@@ -12,15 +12,24 @@ const ROLES = [
 export default function Hero() {
   return (
     <>
-      <section className="hero fw hue-core" aria-labelledby="hero-name">
-        <h1 id="hero-name" className="hero__name">
-          <span className="hero__line">Sanjeev</span>{' '}
-          <span className="hero__line">
-            Singh<span className="hero__dot" data-wire="node" aria-hidden="true" />
-          </span>
-        </h1>
+      <section className="hero fw hue-orange" aria-labelledby="hero-name">
+        {/* The black hole. motion/blackhole.ts draws it; without WebGL the still picture behind it shows (site.css). */}
+        <div
+          className="hero__hole"
+          data-hole
+          role="img"
+          aria-label="A black hole drawn with small streaks of light. A thin bright disk crosses the page from left to right. Behind the dark centre the disk is bent into an arch above and a smaller arch below."
+        >
+          <canvas className="hero__gl" data-hole-gl aria-hidden="true" />
+          <canvas className="hero__glow hero__glow--bloom" data-hole-bloom aria-hidden="true" />
+          <canvas className="hero__glow hero__glow--halo" data-hole-halo aria-hidden="true" />
+          {/* Marks the centre and the size of the hole. site.css places it; the driver and the still picture follow it. */}
+          <span className="hero__axis" data-hole-axis />
+        </div>
 
         <p className="hero__claim">
+          {/* The wire starts beside the first line of the text. A bend, so the wire draws no node under this square. */}
+          <span className="wire-pt wire-pt--r hero__node" data-wire="bend" aria-hidden="true" />
           You have an idea. I engineer it to <span className="grad-text">production.</span>
         </p>
 
@@ -28,10 +37,11 @@ export default function Hero() {
           {ROLES.map((r) => <li key={r}>{r}</li>)}
         </ul>
 
-        <p className="hero__where">
+        <div className="hero__where">
+          <h1 id="hero-name" className="hero__me">Sanjeev Singh</h1>
           <span>Software Development Engineer II at AlignTogether</span>
           <span>Bhopal, India, <Clock /> IST</span>
-        </p>
+        </div>
 
         <span className="wire-pt wire-pt--r wire-pt--edge wire-pt--bottom" data-wire="bend" data-route="h" />
       </section>

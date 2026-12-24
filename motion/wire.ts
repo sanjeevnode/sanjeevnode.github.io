@@ -44,13 +44,15 @@ export function startWire() {
       return [xs[i], ys[i]] as const;
     };
 
-    // Length along the route where it first reaches the reading line.
+    // Length along the route where it first reaches the reading line. Never under LEAD: the hero wire starts
+    // beside the text, below the reading line on wide screens, and must still show a first stretch at rest.
+    const LEAD = 140;
     const target = () => {
       if (still) return total;
       const y = scrollY + innerHeight * 0.66 - hostTop;
       let lo = 0, hi = ys.length - 1;
       while (lo < hi) { const m = (lo + hi) >> 1; if (ys[m] < y) lo = m + 1; else hi = m; }
-      return lo * STEP;
+      return Math.max(lo * STEP, LEAD);
     };
 
     function layout() {
@@ -163,7 +165,7 @@ export function startWire() {
     ro.observe(host);
     svg.classList.toggle('is-still', still);
     if (!still) {
-      intro.add(() => { started = true; }, document.querySelector('.hero__name') ? 1.6 : 0.5);
+      intro.add(() => { started = true; }, document.querySelector('[data-hole]') ? 1.6 : 0.5);
       gsap.ticker.add(tick);
     }
 
