@@ -4,6 +4,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ease, onPage, onScroll, scrollToTarget, setTransition } from '@/engine';
 import { startWire } from './wire';
 import { startBlackHole } from './blackhole';
+import { startSky } from './sky';
 
 export function setupMotion() {
   // Page transition: an ink band routes across left to right carrying the request, then leaves right.
@@ -77,6 +78,7 @@ export function setupMotion() {
     };
   });
 
+  startSky();
   startBlackHole();
   startWire();
 }

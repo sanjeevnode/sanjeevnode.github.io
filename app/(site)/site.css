@@ -243,6 +243,7 @@ html.frame-away .frame { translate: 0 -110%; }
 .wire__live { stroke: url(#wire-hue); stroke-width: 2; }
 .wire__node { fill: var(--c-bg); stroke: var(--c-node); stroke-width: 1.5; transition: fill 0.3s, stroke 0.3s; }
 .wire__node.is-lit { fill: var(--n, var(--c-signal)); stroke: var(--n, var(--c-signal)); }
+.wire__surge { stroke: #fff; stroke-width: 3; stroke-linecap: round; opacity: 0; } /* a pulse of light, motion/wire.ts */
 .wire__packet { fill: var(--c-bg); stroke-width: 1.5; opacity: 0; }
 
 .wire.is-still .wire__packet, .wire.is-still .wire__head { display: none; }
@@ -275,6 +276,18 @@ html.frame-away .frame { translate: 0 -110%; }
 .wire-pt--first { top: var(--first, 1.2rem); }
 .wire-pt--head { top: calc(clamp(8rem, 18vh, 12rem) + 2.6rem + var(--t-xl) * 0.42); }
 
+/* ---------- sky (home and projects): fixed behind the whole page, painted by motion/sky.ts ---------- */
+html.has-sky body { background: none; } /* the sky sits between the ground colour (on html) and the page */
+.sky { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.sky__far { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.sky__near { position: absolute; inset: 0 0 auto; height: 115%; }
+.sky__near i {
+  position: absolute; width: var(--s); height: var(--s); border-radius: 50%;
+  background: var(--c); box-shadow: 0 0 calc(var(--s) * 3) var(--c); opacity: var(--o);
+}
+html.motion .sky__near i { animation: sky-twinkle var(--d) ease-in-out var(--w) infinite alternate; }
+@keyframes sky-twinkle { to { opacity: 0.12; } }
+
 /* ---------- hero ---------- */
 .hero {
   min-height: 100svh;
@@ -293,6 +306,8 @@ html.frame-away .frame { translate: 0 -110%; }
 /* the black hole (drawn by motion/blackhole.ts): behind the hero text, above the wire */
 .hero__hole {
   position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none;
+  /* the dark centre is solid: no star of the sky shows through the hole. The driver sets --sr (it shrinks in the collapse). */
+  background: radial-gradient(circle at var(--hx) var(--hy), var(--c-bg) calc(var(--sr, var(--rs) * 2.62) * 0.93), transparent var(--sr, calc(var(--rs) * 2.62)));
 }
 .hero__axis { position: absolute; left: var(--hx); top: var(--hy); width: var(--rs); height: 0; } /* the driver measures this */
 /* A still picture of the hole (40 x 13 hole radii, centred on the hole), there from the first paint:
@@ -321,6 +336,21 @@ html.motion .hero__hole.is-live::before { transition: filter 1.2s ease, visibili
 /* the blur grows with the hole above 45px of radius, the size the look was tuned at (RS0 in motion/blackhole.ts) */
 .hero__glow--bloom { filter: blur(max(10px, var(--rs) * 0.222)); opacity: 0.95; }
 .hero__glow--halo { filter: blur(max(46px, var(--rs) * 1.022)) saturate(1.25); opacity: 0.9; }
+/* The press target over the hole: one press plays the collapse and the birth (motion/blackhole.ts). Only there
+   while the hole is drawn live and motion is on. Its small note sits in the dark centre, above the disk. */
+.hero__collapse {
+  display: none; position: absolute; left: var(--hx); top: var(--hy); width: calc(var(--rs) * 5.2); aspect-ratio: 1;
+  translate: -50% -50%; border-radius: 50%; padding: 0; border: 0; background: none; font: inherit; color: var(--c-muted); cursor: pointer;
+}
+html.motion .hero__hole.is-live + .hero__collapse { display: block; }
+.hero__collapse:focus-visible { outline: 1.5px solid var(--c-signal); outline-offset: 4px; }
+.hero__hint {
+  position: absolute; left: 50%; top: 30%; translate: -50% -50%; white-space: nowrap; pointer-events: none;
+  font-family: var(--f-mono); font-size: clamp(0.5625rem, var(--rs) * 0.26, 0.75rem); letter-spacing: 0.04em;
+  opacity: 0; transition: opacity 0.8s, color 0.3s;
+}
+.hero__collapse.is-ready:not(.is-used) .hero__hint { opacity: 0.8; }
+.hero__collapse:hover .hero__hint, .hero__collapse:focus-visible .hero__hint { color: var(--c-fg); }
 /* The wire's first node, beside the first line of the claim (it sits inside the claim). No top on purpose: an
    absolutely placed box without one stays at its place in the text, so it follows the claim on every screen. */
 .hero__node { width: 9px; height: 9px; margin: calc(0.52em - 4.5px) 0 0 -4.5px; background: var(--c-fg); }
@@ -435,7 +465,7 @@ html.motion .hero__hole.is-live::before { transition: filter 1.2s ease, visibili
   .pair__media a:hover .pair__open { translate: 0 0; }
 }
 .pair__title { font-size: var(--t-l); font-weight: 600; line-height: 1.02; letter-spacing: -0.025em; }
-.pair__points { margin-top: 1.4rem; list-style: none; display: grid; gap: 0.7rem; color: var(--c-muted); }
+.pair__points { margin-top: 1.4rem; list-style: none; display: grid; gap: 0.7rem; color: color-mix(in srgb, var(--c-fg), var(--c-muted)); } /* halfway between ink and muted: it reads over the star sky */
 .pair__tags { margin-top: 1.4rem; font-family: var(--f-mono); font-size: var(--t-xs); color: var(--c-muted); line-height: 1.7; }
 .pair__links { margin-top: 1.4rem; display: flex; gap: 1.6rem; }
 .pair__links .link { display: inline-flex; align-items: center; min-height: 32px; }
@@ -502,10 +532,10 @@ button.chip { cursor: pointer; }
 /* ---------- ink field: contact and footer ---------- */
 .contact {
   --c-signal: #0ae448; --c-signal-2: #abff84;
-  background: var(--c-bg); color: var(--c-fg); border-top: 1px solid var(--c-line);
+  color: var(--c-fg); border-top: 1px solid var(--c-line); /* no ground of its own: the sky shows through */
 }
 .contact__title { --grad: var(--grad-all); }
-.footer { background: var(--c-bg); color: var(--c-fg); --c-signal: #abff84; }
+.footer { color: var(--c-fg); --c-signal: #abff84; }
 
 .contact { position: relative; padding-top: var(--pad); padding-bottom: clamp(4rem, 8vw, 7rem); }
 .contact__wire { position: absolute; top: 0; bottom: 0; right: var(--gutter); width: 2px; margin-right: -1px; background: linear-gradient(#ff8709, #fec5fb 35%, #9d95ff 65%, #0ae448); }
@@ -637,7 +667,7 @@ button.chip { cursor: pointer; }
     --hy: max(23svh, 170px, 4.1rem + 4.7 * var(--rs));
     padding-top: max(40svh, 270px, var(--hy) + 4.4 * var(--rs));
   }
-  .hero > .hero__hole { grid-column: auto !important; } /* stay full width: the rule above would shrink it to the text column */
+  .hero > .hero__hole, .hero > .hero__collapse { grid-column: auto !important; } /* stay full width: the rule above would shrink it to the text column */
   .hero__claim { max-width: none; } /* full width of the text column */
   .page-head, .legal { padding-top: 6.5rem; }
   .wire-pt--head { top: calc(6.5rem + 2.6rem + var(--t-xl) * 0.42); }

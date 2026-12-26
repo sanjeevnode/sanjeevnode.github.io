@@ -23,6 +23,7 @@ export function startWire() {
     if (!host || !svg) return;
     const trace = svg.querySelector<SVGPathElement>('.wire__trace')!;
     const live = svg.querySelector<SVGPathElement>('.wire__live')!;
+    const surge = svg.querySelector<SVGPathElement>('.wire__surge');
     const head = svg.querySelector<SVGRectElement>('.wire__head')!;
     const packets = Array.from(svg.querySelectorAll<SVGRectElement>('.wire__packet'));
     const layer = svg.querySelector<SVGGElement>('.wire__nodes')!;
@@ -38,6 +39,10 @@ export function startWire() {
     let drawn = 0;
     const colorAt = (y: number) => (bands.find((b) => y < b.bottom) ?? bands[bands.length - 1])?.c || '';
     let started = still;
+    // A pulse of light that runs down the drawn part of the wire when the black hole's wave reaches the first node
+    // (motion/blackhole.ts sends 'hole-wave'). -1: no pulse on its way.
+    let surgeAt = -1;
+    const onWave = () => { surgeAt = gsap.ticker.time; };
 
     const at = (l: number) => {
       const i = Math.min(xs.length - 1, Math.max(0, Math.round(l / STEP)));
@@ -87,6 +92,7 @@ export function startWire() {
       const d = roundedPath(pts, 22);
       trace.setAttribute('d', d);
       live.setAttribute('d', d);
+      surge?.setAttribute('d', d);
       total = live.getTotalLength();
       const n = Math.ceil(total / STEP) + 1;
       xs = new Float32Array(n);
@@ -149,6 +155,15 @@ export function startWire() {
       if (started) drawn += (target() - drawn) * Math.min(1, 0.08 * gsap.ticker.deltaRatio());
       paint();
       const span = Math.min(drawn, total);
+      if (surge && surgeAt >= 0) {
+        const l = (t - surgeAt) * 900, a = Math.max(0, l - 90), b = Math.min(l, span); // 90 px long, 900 px a second
+        if (a >= span) { surgeAt = -1; surge.style.opacity = '0'; }
+        else {
+          surge.style.strokeDasharray = `${b - a} ${total + 100}`;
+          surge.style.strokeDashoffset = String(-a);
+          surge.style.opacity = '1';
+        }
+      }
       packets.forEach((p, i) => {
         if (span < 24) { p.style.opacity = '0'; return; }
         const [x, y] = at((t * SPEED + (i * span) / packets.length) % span);
@@ -167,9 +182,11 @@ export function startWire() {
     if (!still) {
       intro.add(() => { started = true; }, document.querySelector('[data-hole]') ? 1.6 : 0.5);
       gsap.ticker.add(tick);
+      addEventListener('hole-wave', onWave);
     }
 
     return () => {
+      removeEventListener('hole-wave', onWave);
       ro.disconnect();
       pending?.kill();
       gsap.ticker.remove(tick);

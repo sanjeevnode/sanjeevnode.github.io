@@ -6,6 +6,7 @@ import { defaultExperience } from '@/app/types/experience';
 import { defaultSkillGroups } from '@/app/types/skill';
 import { defaultEducation } from '@/app/types/education';
 import { ProjectData } from '@/app/types/project';
+import Sky from '@/components/site/Sky';
 import Wire from '@/components/site/Wire';
 import Hero from '@/components/site/Hero';
 import Systems from '@/components/site/Systems';
@@ -45,6 +46,7 @@ export default async function Home() {
 
   return (
     <>
+      <Sky pattern="home" />
       <div className="wire-host" data-wire-host>
         <Wire />
         <Hero />

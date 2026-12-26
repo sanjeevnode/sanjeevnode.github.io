@@ -6,6 +6,7 @@ export default function Wire() {
       <defs><linearGradient id="wire-hue" className="wire__hue" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="1" /></defs>
       <path className="wire__trace" />
       <path className="wire__live" />
+      <path className="wire__surge" />
       <g className="wire__nodes" />
       <rect className="wire__packet" x="-3" y="-3" width="6" height="6" />
       <rect className="wire__packet" x="-3" y="-3" width="6" height="6" />
