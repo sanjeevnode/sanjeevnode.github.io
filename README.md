@@ -6,7 +6,8 @@ The site is built around one idea: a signal wire routed from the hero to the inb
 
 ## Highlights
 
-- **Black hole hero.** A black hole in the style of the film Interstellar, drawn live with about 180,000 streaks of light in raw WebGL. The gas orbits, and scatters under the pointer. The wire starts beside the hero text, under the hole. Without WebGL, or on a device that draws it too slowly, a still picture shows; with reduced motion, one still frame.
+- **Black hole hero.** A black hole in the style of the film Interstellar, drawn live with about 180,000 streaks of light in raw WebGL. The gas orbits, and scatters under the pointer. The wire starts beside the hero text, under the hole. Without WebGL, or on a device that draws it too slowly, a still picture shows; with reduced motion, one still frame. One press on the hole plays its collapse and the birth of a new hole, and sends a pulse of light down the wire.
+- **Star sky.** A night sky with dim stars and a few far galaxies sits behind the home page and the Projects page, painted once per window size.
 - **The wire.** One SVG path routed through anchor points in the markup. It changes hue per section, lights its nodes as the signal passes, and labels each crossing with a stop ("Systems, 15 systems shipped").
 - **Stack, routed.** Pick a technology and edges route to every system on the page that lists it, computed from the CMS data.
 - **Page transitions.** A gradient band carries `GET /path` across the screen and answers `200 OK` before lifting.

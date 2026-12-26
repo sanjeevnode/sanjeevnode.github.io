@@ -26,6 +26,17 @@ export default function Hero() {
           {/* Marks the centre and the size of the hole. site.css places it; the driver and the still picture follow it. */}
           <span className="hero__axis" data-hole-axis />
         </div>
+        {/* Over the hole: one press plays the collapse and the birth of a new hole (motion/blackhole.ts).
+            site.css shows it only while the hole is drawn live. The note sits in the dark centre. */}
+        <button
+          type="button"
+          className="hero__collapse"
+          data-hole-collapse
+          aria-label="Collapse the black hole and form a new one"
+          title="Press to collapse the black hole"
+        >
+          <span className="hero__hint" aria-hidden="true">Press to collapse</span>
+        </button>
 
         <p className="hero__claim">
           {/* The wire starts beside the first line of the text. A bend, so the wire draws no node under this square. */}
