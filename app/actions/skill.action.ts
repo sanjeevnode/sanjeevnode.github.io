@@ -12,6 +12,7 @@ import {
 
 function revalidateSkillPages() {
   revalidatePath("/");
+  revalidatePath("/resume");
   revalidatePath("/admin/dashboard/skill");
 }
 

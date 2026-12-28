@@ -2,6 +2,7 @@
 // names what it is routing into, then locks on the heading.
 export default function SectionHead({
   id,
+  label = id,
   rail,
   title,
   note,
@@ -9,6 +10,7 @@ export default function SectionHead({
   children,
 }: {
   id: string;
+  label?: string; // the name on the stop, when it is not the id
   rail: 'l' | 'r';
   title: string;
   note?: string;
@@ -20,7 +22,7 @@ export default function SectionHead({
       <span className={`wire-pt wire-pt--${rail} wire-pt--gap`} data-wire="node" />
       {stop && (
         <span className="wire-stop" aria-hidden="true">
-          <span className="wire-stop__name">{id}</span>
+          <span className="wire-stop__name">{label}</span>
           <span className="wire-stop__meta">{stop}</span>
         </span>
       )}

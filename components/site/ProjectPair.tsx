@@ -27,7 +27,7 @@ export default function ProjectPair({ project, index, full = false, level: Title
   );
 
   return (
-    <article className={`pair fw${flip ? ' pair--flip' : ''}`}>
+    <article className={`pair fw${flip ? ' pair--flip' : ''}${full ? ' pair--full' : ''}`}>
       <span className={`wire-pt wire-pt--${flip ? 'l' : 'r'} wire-pt--gap-pair`} data-wire="bend" />
       <span className={`wire-pt wire-pt--${flip ? 'l' : 'r'} wire-pt--first`} data-wire="node" />
       <figure className="pair__media" data-reveal={lead ? undefined : 'clip'}>

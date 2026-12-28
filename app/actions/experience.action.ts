@@ -12,6 +12,7 @@ import {
 
 function revalidateExperiencePages() {
   revalidatePath("/");
+  revalidatePath("/resume");
   revalidatePath("/admin/dashboard/experience");
 }
 

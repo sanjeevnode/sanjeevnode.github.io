@@ -65,7 +65,8 @@ export function startWire() {
       hostTop = hr.top + scrollY;
       svg!.setAttribute('viewBox', `0 0 ${hr.width} ${hr.height}`);
       const pts = Array.from(host!.querySelectorAll<HTMLElement>('[data-wire]'))
-        .filter((el) => el.getClientRects().length > 0)
+        // not the anchors of rows behind a closed "show more": a browser can still report boxes for those
+        .filter((el) => el.getClientRects().length > 0 && !el.closest('details:not([open])'))
         .map((el) => {
           const r = el.getBoundingClientRect();
           return { x: Math.round(r.left + r.width / 2 - hr.left), y: Math.round(r.top + r.height / 2 - hr.top), h: el.dataset.route === 'h', el };

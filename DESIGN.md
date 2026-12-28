@@ -97,21 +97,21 @@ Radius 0 everywhere. Nodes are 9 px squares (packets), not circles.
 
 ```
 HERO (black hole)                      INTRO (statement, left rail)
-sanjeevnode.in      Systems Work Stack CV   |  I'm a software engineer who takes
-                                            |  products from first commit to...
-          .-~~~~-.                          o  [View CV ->] [Email me]
+sanjeevnode.in   Systems Projects Stack CV  |  I'm a software engineer who takes
+                                            o  products from first commit to...
+          .-~~~~-.
 =========(   ()   )===========
           `-~~~~-'                     SYSTEMS (index rows, left rail)
-You have an idea.     roles  ■         o AlignTogether  SDE II  Oct 2024 to now
-Sanjeev Singh, Bhopal 13:02  │         |  Radar Pose Estimation   Python TensorFlow  +
-                                       |  Conversational Voice AI ...             +
+You have an idea.        roles  ■      o AlignTogether  SDE II  Oct 2024 to now
+I engineer it to prod.   roles  │      |  Radar Pose Estimation   Python TensorFlow  +
+Sanjeev Singh, 13:02  [CV] [Email]     |  [Show 6 more systems +]
 WORK (staggered pairs, right rail)     STACK (routing table, left rail)
  [image 7 cols]   Title         o      o Languages  [Python][TypeScript]..   | systems
    text 4 cols    bullets       |        AI/ML      [PyTorch][OpenCV]..  ==> | lit list
                                 |
 EDUCATION (facts, right rail)          CONTACT (ink field, finale)
  2024  B.Tech CSE, SISTec       o      LET'S BUILD SOMETHING GREAT.
- 2019  HSC, O.P Jindal          |      details | form ............ [Send] ■ (wire ends)
+ Before that: HSC 2019, SSC 2017|      details | form ............ [Send] ■ (wire ends)
                                        SANJEEVNODE (giant wordmark), links, privacy
 ```
 
@@ -125,4 +125,9 @@ EDUCATION (facts, right rail)          CONTACT (ink field, finale)
 
 - WebGL in the hero only (raw WebGL, no library); the wire stays SVG. Without WebGL, or after a lost context, or on a device that draws the hole too slowly, a still picture (`public/hero-hole.webp`) shows in the same place. The same picture shows dim while the script loads, and fades out as the live disk grows over it. Reduced motion draws one still frame. The driver stops drawing while the hero is off screen.
 - No per-project case pages: the CMS holds a title, bullets, tags, links and one image per project, so `/projects` shows each project in full instead.
-- `/resume` keeps the PDF viewer with the new frame.
+- Hero text: two stacks that start at the same height. Left: the claim on two lines, with the name, role and place directly under it. Right: the role list, then the two actions (View CV, Email me), so a visitor reaches both on the first screen. The stacks start at least 3.4 hole radii under the hole's centre, so in a short window nothing touches the lower arc (it reaches 2.7). Phones: claim, actions, roles, name. The owner asked for both stacks to weigh the same and to start level.
+- The menu says Projects; the section id stays `work`.
+- Systems on the home page: the featured rows show, and the others sit in a native `details` ("Show 6 more systems"), so the press works without JavaScript. The wire skips anchor points inside a closed `details` (`motion/wire.ts`).
+- Education: the degree is a row; the school certificates are one quiet line under it.
+- `/resume` is a page, not a PDF viewer: every system (not only the featured ones), the skills and the education, from the same CMS data and on the wire, so it reads on a phone. The PDF is one press away (download, or open in a new tab). The page stays out of search results, because the PDF carries a phone number and an email.
+- `/projects`: the picture stays under the header (`position: sticky`, 768 px and wider) while its longer text scrolls past. The pairs on the home page are unchanged.

@@ -5,7 +5,7 @@ import { startScroll, stopScroll } from '@/engine';
 
 const NAV = [
   { id: 'systems', label: 'Systems' },
-  { id: 'work', label: 'Work' },
+  { id: 'work', label: 'Projects' },
   { id: 'stack', label: 'Stack' },
   { id: 'contact', label: 'Contact' },
 ];
