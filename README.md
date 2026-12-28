@@ -11,7 +11,8 @@ The site is built around one idea: a signal wire routed from the hero to the inb
 - **The wire.** One SVG path routed through anchor points in the markup. It changes hue per section, lights its nodes as the signal passes, and labels each crossing with a stop ("Systems, 15 systems shipped").
 - **Stack, routed.** Pick a technology and edges route to every system on the page that lists it, computed from the CMS data.
 - **Page transitions.** A gradient band carries `GET /path` across the screen and answers `200 OK` before lifting.
-- **Content from a CMS.** Experience, projects, skills and education live in MongoDB and are edited from an admin dashboard. The homepage is statically rendered and revalidated on edit.
+- **CV as a page.** `/resume` lists every system, the skills and the education from the same data as the homepage, with the PDF to download.
+- **Content from a CMS.** Experience, projects, skills and education live in MongoDB and are edited from an admin dashboard. The homepage and the CV page are statically rendered and revalidated on edit.
 - **Accessible and fast.** Real text everywhere (no canvas or image headings), skip link, visible focus, full reduced-motion path. On a throttled mobile profile (4x CPU, slow 4G), LCP measured about 0.8 to 1.0 s on the homepage and under 2 s on every page.
 
 ## Stack
@@ -35,8 +36,9 @@ app/
     layout.tsx         skip link, page-transition curtain, header, footer
     site.css           tokens, hue families and every public component style
     page.tsx           homepage (loads CMS content, falls back to app/data/defaults.json)
+    content.ts         load(): one CMS read with that fallback, shared by the pages
     projects/          all projects
-    resume/            CV viewer (PDF in public/)
+    resume/            CV page: experience, skills, education (PDF in public/)
     privacy-and-policy/
   admin/               CMS dashboard and login (Tailwind + shadcn/ui)
   actions/             server actions for CMS data and the contact form
@@ -86,8 +88,8 @@ Without `MONGO_URI` the public pages still render from `app/data/defaults.json`;
 
 ## Updating content
 
-- **Experience, projects, skills, education:** sign in at `/admin/login` with an allow-listed GitHub account and edit from the dashboard. Saving revalidates the homepage.
-- **Which items reach the homepage:** the `featured` flag on experience systems and projects; anything `inactive` is hidden.
+- **Experience, projects, skills, education:** sign in at `/admin/login` with an allow-listed GitHub account and edit from the dashboard. Saving revalidates the homepage and the CV page.
+- **Which items reach the homepage:** the `featured` flag on projects. Featured systems show first and the others sit behind "Show more systems"; the CV page lists every system. Anything `inactive` is hidden.
 - **CV:** replace `public/sanjeev_1_resume.pdf` (or change `RESUME_FILE` in `app/(site)/resume/page.tsx`).
 - **Built-in fallback content:** `app/data/defaults.json`, also the seed for an empty database.
 

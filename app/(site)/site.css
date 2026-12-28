@@ -296,8 +296,9 @@ html.motion .sky__near i { animation: sky-twinkle var(--d) ease-in-out var(--w) 
   /* never under 100vw / 36: the disk is 22 radii long each way and must reach the left edge of a very wide window */
   --rs: max(16px, 100vw / 36, min(100vw / 32, 100svh / 17));
   --hy: max(42svh, 5rem + 4.7 * var(--rs)); /* in a short window the arch stays under the header */
-  /* the text never rides up over the hole: in a short window the hero grows taller than the screen instead */
-  padding-top: max(clamp(6rem, 13vh, 9rem), var(--hy) + 2.8 * var(--rs));
+  /* the text never rides up over the hole: in a short window the hero grows taller than the screen instead.
+     3.4 radii: the list on the right starts right under the hole, and the lower arc reaches 2.7 */
+  padding-top: max(clamp(6rem, 13vh, 9rem), var(--hy) + 3.4 * var(--rs));
   padding-bottom: clamp(2rem, 5vh, 3.5rem);
   grid-template-rows: auto auto;
   align-content: end; /* the text sits under the black hole */
@@ -354,12 +355,14 @@ html.motion .hero__hole.is-live + .hero__collapse { display: block; }
 /* The wire's first node, beside the first line of the claim (it sits inside the claim). No top on purpose: an
    absolutely placed box without one stays at its place in the text, so it follows the claim on every screen. */
 .hero__node { width: 9px; height: 9px; margin: calc(0.52em - 4.5px) 0 0 -4.5px; background: var(--c-fg); }
-.hero__claim {
-  grid-column: 1 / span 6; grid-row: 1;
-  font-size: var(--t-l); font-weight: 500; line-height: 1.04; letter-spacing: -0.025em; max-width: 15ch;
-}
+/* Under the hole, two stacks of equal weight that start at the same height. Left (.hero__who): the claim on two
+   lines, one sentence each, and who, right under it. Right (.hero__what): what I build, and the two actions.
+   On a narrower window the claim shrinks, so its second line still fits. */
+.hero__who, .hero__what { grid-row: 1; align-self: start; display: grid; row-gap: clamp(1rem, 2.4vh, 1.5rem); }
+.hero__who { grid-column: 1 / span 6; }
+.hero__what { grid-column: 7 / span 5; }
+.hero__claim { font-size: min(var(--t-l), 3.9vw); font-weight: 500; line-height: 1.04; letter-spacing: -0.025em; }
 .hero__roles {
-  grid-column: 7 / span 5; grid-row: 1 / span 2; align-self: end;
   list-style: none; font-size: var(--t-s);
   display: grid; grid-auto-flow: column; grid-template-rows: repeat(3, auto);
   grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--gap);
@@ -372,15 +375,15 @@ html.motion .hero__hole.is-live + .hero__collapse { display: block; }
 .hero__roles li:nth-child(5n + 3) { --dot: #00bae2; }
 .hero__roles li:nth-child(5n + 4) { --dot: #9d95ff; }
 .hero__roles li:nth-child(5n + 5) { --dot: #ff8709; }
-.hero__where { grid-column: 1 / span 6; grid-row: 2; align-self: end; display: grid; font-size: var(--t-s); color: var(--c-muted); }
+.hero__where { display: grid; font-size: var(--t-s); color: var(--c-muted); }
+.hero__actions { display: flex; gap: 0.75rem; }
+.hero__actions .btn { flex: 1; min-width: 0; }
 .hero__me { color: var(--c-fg); font-weight: 600; }
 
 /* ---------- intro statement ---------- */
 .intro { padding-top: calc(var(--pad) * 0.8); --first: calc(var(--pad) * 0.8 + 1.1rem); }
 .ink-green { color: #0ae448; } .ink-pink { color: #fec5fb; } .ink-cyan { color: #00bae2; } .ink-orange { color: #ff8709; }
 .intro__text { grid-column: 1 / span 9; font-size: var(--t-l); line-height: 1.14; letter-spacing: -0.022em; }
-.intro__actions { grid-column: 1 / span 9; margin-top: clamp(2rem, 4vw, 3rem); display: flex; flex-wrap: wrap; gap: 0.75rem; }
-.intro__actions .btn { min-width: 12.5rem; }
 
 /* ---------- section openers ---------- */
 .sec { padding-top: var(--pad); }
@@ -405,6 +408,13 @@ html.motion .hero__hole.is-live + .hero__collapse { display: block; }
 .job__meta span:first-child { color: var(--c-fg); font-weight: 500; }
 
 .rows { list-style: none; }
+/* the systems that are not listed sit behind one button; open, the button moves under them */
+.more[open] { display: flex; flex-direction: column-reverse; }
+.more > summary { align-self: flex-start; margin: 1.4rem 0 0 calc(var(--gutter) + (100% - 2 * var(--gutter) - 11 * var(--gap)) / 12 + var(--gap)); min-width: 14rem; cursor: pointer; }
+.more > summary::-webkit-details-marker { display: none; }
+.more:not([open]) .more__hide, .more[open] .more__show { display: none; }
+.more__sign::before { content: '+'; }
+.more[open] .more__sign::before { content: '−'; }
 .row { position: relative; }
 .row { padding-inline: var(--gutter); display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); }
 .row > details { grid-column: 2 / -1; }
@@ -469,6 +479,9 @@ html.motion .hero__hole.is-live + .hero__collapse { display: block; }
 .pair__tags { margin-top: 1.4rem; font-family: var(--f-mono); font-size: var(--t-xs); color: var(--c-muted); line-height: 1.7; }
 .pair__links { margin-top: 1.4rem; display: flex; gap: 1.6rem; }
 .pair__links .link { display: inline-flex; align-items: center; min-height: 32px; }
+/* the Projects page shows every point of a project, so the text is taller than the picture: the picture stays in
+   view under the header while its text scrolls past */
+@media (min-width: 768px) { .pair--full .pair__media { position: sticky; top: 6rem; } }
 .work__all { padding-top: 0.5rem; }
 .work__all .btn { grid-column: 1 / span 4; justify-self: start; min-width: 14rem; }
 
@@ -528,6 +541,8 @@ button.chip { cursor: pointer; }
 .edu__what h3 { font-size: var(--t-m); font-weight: 600; line-height: 1.2; letter-spacing: -0.012em; }
 .edu__where { margin-top: 0.35rem; font-size: var(--t-s); color: var(--c-muted); }
 .edu__desc { grid-column: 7 / span 4; font-size: var(--t-s); color: var(--c-muted); }
+.edu__earlier { padding-top: 1.3rem; font-size: var(--t-s); color: var(--c-muted); }
+.edu__earlier span { grid-column: 3 / span 8; }
 
 /* ---------- ink field: contact and footer ---------- */
 .contact {
@@ -591,14 +606,13 @@ button.chip { cursor: pointer; }
 }
 .page-head__count { grid-column: 1 / span 6; font-family: var(--f-mono); font-size: var(--t-s); color: var(--c-muted); }
 
-.resume { padding-top: clamp(7.5rem, 16vh, 10rem); padding-bottom: clamp(3rem, 6vw, 5rem); }
+.resume { padding-top: clamp(7.5rem, 16vh, 10rem); padding-bottom: clamp(3rem, 6vw, 5rem); --pad: clamp(3.5rem, 7vw, 6rem); } /* tighter sections than the homepage */
 .resume__head { row-gap: 1.6rem; align-items: end; }
 .resume__title { grid-column: 1 / span 6; font-family: var(--f-display); font-weight: 800; font-variation-settings: 'wdth' 125; text-transform: uppercase; font-size: var(--t-xl); line-height: 0.88; letter-spacing: -0.04em; }
 .resume__note { grid-column: 7 / span 5; color: var(--c-muted); max-width: 40ch; }
 .resume__actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0.75rem; }
-.resume__sheet { margin-top: clamp(2rem, 4vw, 3rem); }
-.resume__sheet object { grid-column: 1 / -1; width: 100%; height: 88svh; border: 1px solid var(--c-line); background: var(--c-panel); }
-.resume__fallback { height: 100%; display: grid; place-content: center; justify-items: center; gap: 1rem; text-align: center; padding: 2rem; }
+.skills__row { grid-column: 2 / -1; display: grid; grid-template-columns: minmax(6.5rem, 22%) 1fr; gap: 1rem; padding: 0.75rem 0; border-top: 1px solid var(--c-line); }
+.skills__row dt { padding-top: 0.2rem; font-family: var(--f-mono); font-size: var(--t-xs); color: var(--c-muted); }
 
 .legal { padding-top: clamp(8rem, 18vh, 12rem); padding-bottom: var(--pad); row-gap: 3rem; }
 .legal__head { grid-column: 1 / -1; display: grid; gap: 1rem; }
@@ -668,14 +682,19 @@ button.chip { cursor: pointer; }
     padding-top: max(40svh, 270px, var(--hy) + 4.4 * var(--rs));
   }
   .hero > .hero__hole, .hero > .hero__collapse { grid-column: auto !important; } /* stay full width: the rule above would shrink it to the text column */
-  .hero__claim { max-width: none; } /* full width of the text column */
+  /* one column: the claim on the full width (no forced break), the actions right under it, then what and who */
+  .hero__who, .hero__what { display: contents; } /* their four parts line up in one column, in the order below */
+  .hero__claim { font-size: var(--t-l); order: 1; }
+  .hero__claim br { display: none; }
+  .hero__actions { order: 2; }
+  .hero__roles { order: 3; }
+  .hero__where { order: 4; }
   .page-head, .legal { padding-top: 6.5rem; }
   .wire-pt--head { top: calc(6.5rem + 2.6rem + var(--t-xl) * 0.42); }
   .wire-pt--head-tight { top: calc(6.5rem + var(--t-xl) * 0.88 + 4.2rem); }
   .resume { padding-top: 6.5rem; }
   .hero__roles { margin-top: 0.5rem; grid-auto-flow: row; grid-template-rows: none; grid-template-columns: minmax(0, 1fr); }
   .intro__text { font-size: clamp(1.45rem, 6.4vw, 2rem); }
-  .intro__actions .btn { flex: 1 1 100%; }
 
   .sec__head { row-gap: 1rem; }
   .job__head { row-gap: 0.6rem; }
@@ -709,8 +728,6 @@ button.chip { cursor: pointer; }
   .form__node { display: none; }
   .form__send .btn { width: 100%; }
 
-  .resume__sheet { display: none; }
-  .resume { min-height: 72svh; }
   .prose section > .wire-pt, .prose section + section > .wire-pt { left: -24px; }
   .lost { padding-inline: 2.25rem; }
 }

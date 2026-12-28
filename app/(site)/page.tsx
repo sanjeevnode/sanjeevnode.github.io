@@ -14,20 +14,10 @@ import Work from '@/components/site/Work';
 import Stack from '@/components/site/Stack';
 import Education from '@/components/site/Education';
 import Contact from '@/components/site/Contact';
+import { load } from './content';
 
 // Fully static + CDN-served; admin mutations revalidate on demand via revalidatePath('/')
 export const revalidate = 86400;
-
-// DB first; an empty collection or an outage falls back to the built-in content.
-async function load<T>(fetcher: () => Promise<T[]>, fallback: T[]): Promise<T[]> {
-  try {
-    const rows = await fetcher();
-    return rows.length > 0 ? rows : fallback;
-  } catch (error) {
-    console.error('Failed to load content, using defaults:', error);
-    return fallback;
-  }
-}
 
 export default async function Home() {
   const [jobs, groups, education, projects] = await Promise.all([

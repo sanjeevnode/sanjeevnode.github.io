@@ -12,6 +12,7 @@ import {
 
 function revalidateEducationPages() {
   revalidatePath("/");
+  revalidatePath("/resume");
   revalidatePath("/admin/dashboard/education");
 }
 

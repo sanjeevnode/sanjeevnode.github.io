@@ -38,20 +38,37 @@ export default function Hero() {
           <span className="hero__hint" aria-hidden="true">Press to collapse</span>
         </button>
 
-        <p className="hero__claim">
-          {/* The wire starts beside the first line of the text. A bend, so the wire draws no node under this square. */}
-          <span className="wire-pt wire-pt--r hero__node" data-wire="bend" aria-hidden="true" />
-          You have an idea. I engineer it to <span className="grad-text">production.</span>
-        </p>
+        {/* Two stacks that start at the same height. Left: the claim, and who, right under it. */}
+        <div className="hero__who">
+          <p className="hero__claim">
+            {/* The wire starts beside the first line of the text. A bend, so the wire draws no node under this square. */}
+            <span className="wire-pt wire-pt--r hero__node" data-wire="bend" aria-hidden="true" />
+            You have an idea.{' '}<br />I engineer it to <span className="grad-text">production.</span>
+          </p>
+          <div className="hero__where">
+            <h1 id="hero-name" className="hero__me">Sanjeev Singh</h1>
+            <span>Software Development Engineer II at AlignTogether</span>
+            <span>Bhopal, India, <Clock /> IST</span>
+          </div>
+        </div>
 
-        <ul className="hero__roles" aria-label="What I build">
-          {ROLES.map((r) => <li key={r}>{r}</li>)}
-        </ul>
-
-        <div className="hero__where">
-          <h1 id="hero-name" className="hero__me">Sanjeev Singh</h1>
-          <span>Software Development Engineer II at AlignTogether</span>
-          <span>Bhopal, India, <Clock /> IST</span>
+        {/* Right: what I build, and the two things a visitor comes to do, on the first screen. */}
+        <div className="hero__what">
+          <ul className="hero__roles" aria-label="What I build">
+            {ROLES.map((r) => <li key={r}>{r}</li>)}
+          </ul>
+          <div className="hero__actions">
+            <a className="btn btn--solid" href="/resume">
+              <span className="btn__fill" aria-hidden="true" />
+              <span className="btn__label">View CV</span>
+              <span className="btn__arrow" aria-hidden="true">→</span>
+            </a>
+            <a className="btn" href="mailto:me.sanjeevks@gmail.com">
+              <span className="btn__fill" aria-hidden="true" />
+              <span className="btn__label">Email me</span>
+              <span className="btn__arrow" aria-hidden="true">→</span>
+            </a>
+          </div>
         </div>
 
         <span className="wire-pt wire-pt--r wire-pt--edge wire-pt--bottom" data-wire="bend" data-route="h" />
@@ -66,18 +83,6 @@ export default function Hero() {
           <span className="ink-cyan">serverless cloud backends</span>, and{' '}
           <span className="ink-green">ML-powered pipelines</span>. Fast, reliable, and finished to the last detail.
         </p>
-        <div className="intro__actions" data-reveal="up">
-          <a className="btn btn--solid" href="/resume">
-            <span className="btn__fill" aria-hidden="true" />
-            <span className="btn__label">View CV</span>
-            <span className="btn__arrow" aria-hidden="true">→</span>
-          </a>
-          <a className="btn" href="mailto:me.sanjeevks@gmail.com">
-            <span className="btn__fill" aria-hidden="true" />
-            <span className="btn__label">Email me</span>
-            <span className="btn__arrow" aria-hidden="true">→</span>
-          </a>
-        </div>
       </section>
     </>
   );
